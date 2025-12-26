@@ -1,0 +1,90 @@
+{% extends "admin/index.html" %}
+{% load i18n unfold static %}
+
+{% trans "Пользователи" as userCardTitle %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col md:flex-row items-start justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-semibold text-white">Обзорная панель CYBERCOM</h1>
+            <p class="text-sm text-gray-500">
+                Добро пожаловать, {{ request.user.nickname|default:request.user.email }}!
+            </p>
+        </div>
+
+        <div class="flex items-center gap-x-3 mt-4 md:mt-0">
+            <a href="{% url 'admin:tournaments_tournament_add' %}" class="btn btn-primary">
+                {% component "unfold/components/icon.html"%}rewarded_ads{% endcomponent %}
+                Создать турнир
+            </a>
+
+            <a href="{% url 'admin:news_news_add' %}" class="btn btn-secondary ml-3">
+                {% component "unfold/components/icon.html"%}newspaper{% endcomponent %}
+                Добавить новость
+            </a>
+        </div>
+    </div>
+
+
+
+    <!-- === БЛОК СО СТАТИСТИКОЙ НА КОМПОНЕНТАХ CARD === -->
+    <div class="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        
+        {% comment %} Карточка "Пользователи" {% endcomment %}
+        {% url 'admin:users_user_changelist' as users_url %}
+        {% component "unfold/components/card.html" with title="Пользователи" href=users_url class="card-kpi--users overflow-visible" %}
+            <div class="dashboard-card-content">
+                {% component "unfold/components/icon.html" with class="dashboard-card-icon" %}account_circle{% endcomponent %}
+                <div class="dashboard-card-text">
+                    <p class="text-3xl font-bold">{{ stats.total_users }}</p>
+                    <p class="text-sm text-gray-500">всего зарегистрировано</p>
+                </div>
+            </div>
+        {% endcomponent %}
+
+        {% comment %} Карточка "Турниры с открытой регистрацией" {% endcomment %}
+        {% url 'admin:tournaments_tournament_changelist' as active_tournaments_url %}
+        {% component "unfold/components/card.html" with title="Активные турниры" href=active_tournaments_url|add:"?status__exact=REGISTRATION" class="card-kpi--tournaments overflow-visible" %}
+            <div class="dashboard-card-content">
+                {% component "unfold/components/icon.html" with class="dashboard-card-icon" %}swords{% endcomponent %}
+                <div class="dashboard-card-text">
+                    <p class="text-3xl font-bold">{{ stats.active_tournaments }}</p>
+                    <p class="text-sm text-gray-500">с открытой регистрацией</p>
+                </div>
+            </div>
+        {% endcomponent %}
+        
+        {% comment %} Карточка "Завершенные турниры" с фильтрованной ссылкой {% endcomment %}
+        {% url 'admin:tournaments_tournament_changelist' as completed_tournaments_url %}
+        {% component "unfold/components/card.html" with title="Завершенные турниры" href=completed_tournaments_url|add:"?status__exact=FINISHED" class="card-kpi--completed overflow-visible" %}
+            <div class="dashboard-card-content">
+                {% component "unfold/components/icon.html" with class="dashboard-card-icon" %}rewarded_ads{% endcomponent %}
+                <div class="dashboard-card-text">
+                    <p class="text-3xl font-bold">{{ stats.completed_tournaments }}</p>
+                    <p class="text-sm text-gray-500">уже завершено</p>
+                </div>
+            </div>
+            
+        {% endcomponent %}
+
+    </div>
+    <!-- =================================================== -->
+
+    {% comment %} Список последних регистраций {% endcomment %}
+
+    {% component "unfold/components/card.html" with title="Последние регистрации" footer=latest_users_footer %}
+        {% component "unfold/components/table.html" with table=latest_users striped=1 card_included=1 %}
+        {% endcomponent %}
+    {% endcomponent %}
+
+    {% capture as latest_users_footer %}
+        <div class="px-6 py-3 text-center">
+            <a href="{% url 'admin:users_user_changelist' %}" class="text-sm font-semibold text-primary-600 hover:text-primary-500 dark:hover:text-primary-400">
+                Просмотреть всех пользователей &rarr;
+            </a>
+        </div>
+    {% endcapture %}
+
+{% endblock %}
